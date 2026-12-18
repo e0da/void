@@ -1,0 +1,69 @@
+[tools]
+bun = "1.4.2"
+cue = "0.18.1"
+java = "temurin-21.0.13.1+2.0.LTS"
+actionlint = "1.7.12"
+
+[tasks.check]
+description = "Check CUE formatting, the vocabulary, and example saves"
+run = '''
+set -e
+cue fmt --check cue.mod/module.cue schema/save.cue architecture/vocabulary.cue
+cue vet -c architecture/vocabulary.cue
+mise run check:vocabulary
+for fixture in fixtures/*.json; do
+  cue vet -c -d '#SaveV1' schema/save.cue "$fixture" || exit 1
+done
+'''
+
+[tasks."check:vocabulary"]
+description = "Check source operation names against the CUE vocabulary"
+run = """
+set -e
+registry=$(cue export ./architecture)
+printf '%s\\n' "$registry" | bun scripts/check-vocabulary.ts
+"""
+
+[tasks."model:test"]
+description = "Run the Quint design scenarios"
+run = '''
+set -e
+for spec in models/*.qnt; do
+  bun run --bun quint test "$spec"
+done
+'''
+
+[tasks."model:verify"]
+description = "Exhaustively check the finite Quint models with TLC"
+run = '''
+set -e
+bun run --bun quint verify models/interaction.qnt --backend=tlc --invariant=currentOpportunity
+bun run --bun quint verify models/history.qnt --backend=tlc --invariant=historyConsistent
+bun run --bun quint verify models/run_control.qnt --backend=tlc --invariant=workConsistent
+bun run --bun quint verify models/movement.qnt --backend=tlc --invariant=movementLegal
+bun run --bun quint verify models/composition.qnt --backend=tlc --invariant=consistent
+bun run --bun quint verify models/observation.qnt --backend=tlc --invariant=observationsEqual
+bun run --bun quint verify models/subscription.qnt --backend=tlc --invariant=projectionConsistent
+bun run --bun quint verify models/transfer.qnt --backend=tlc --invariant=transferSafe
+bun run --bun quint verify models/context.qnt --backend=tlc --invariant=scopeIsolated
+bun run --bun quint verify models/presentation.qnt --backend=tlc --invariant=sceneConsistent
+'''
+
+[tasks.bootstrap]
+description = "Install project dependencies from the Bun lockfile"
+run = "bun install --frozen-lockfile"
+
+[tasks."check:workflow"]
+description = "Validate GitHub Actions workflow files"
+run = "actionlint"
+
+[tasks.ci]
+description = "Run the repository verification pipeline"
+run = '''
+set -e
+mise run bootstrap
+mise run check
+mise run check:workflow
+mise run model:test
+mise run model:verify
+'''

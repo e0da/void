@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "worldId": "void",
+  "branch": { "id": "main" },
+  "events": [
+    {
+      "eventVersion": 1,
+      "id": "start",
+      "position": 1,
+      "body": { "type": "world.started" }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "formatVersion": 1,
+  "worldId": "void",
+  "branch": {
+    "id": "first-character",
+    "forkedFrom": { "branchId": "main", "at": { "position": 1, "eventId": "start" } }
+  },
+  "events": [
+    {
+      "eventVersion": 1,
+      "id": "start",
+      "position": 1,
+      "body": { "type": "world.started" }
+    },
+    {
+      "eventVersion": 1,
+      "id": "introduce-ada",
+      "position": 2,
+      "body": {
+        "type": "character.introduced",
+        "characterId": "ada",
+        "character": { "name": "Ada" }
+      }
+    }
+  ],
+  "snapshot": {
+    "stateVersion": 1,
+    "at": { "position": 2, "eventId": "introduce-ada" },
+    "state": { "characters": { "ada": { "name": "Ada" } } }
+  }
+}
